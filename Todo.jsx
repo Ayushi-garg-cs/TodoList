@@ -1,46 +1,24 @@
-import { useState,useEffect } from "react";
-import { FaCheck } from "react-icons/fa";
-import { MdDeleteForever } from "react-icons/md";
-
-
+import { useState } from "react";
 import "./Todo.css";
+import { TodoForm } from "./TodoForm";
+import { TodoList } from "./TodoList";
+import { TodoDate } from "./TodoDate";
 
 export const Todo=()=>{
-    const [inputValue,setInputValue]=useState("");
+    
     const[task,setTask]=useState([]);
-    const[dateTime,setDateTime]=useState("");
-
-    const handleInputChange=(value)=>{
-        setInputValue(value);
-    }
-    const handleFormSubmit=(event)=>{
-        event.preventDefault();
+    
+    const handleFormSubmit=(inputValue)=>{
 
         if(!inputValue) return ;
         if(task.includes(inputValue)){
             setInputValue("");
             return;
         }
-
         setTask((prev)=>[...prev,inputValue]);
-
-        setInputValue("");
     }
 
     // console.log("Hey");
-
-    useEffect(()=>{
-    
-        const interval=setInterval(()=>{
-            const now=new Date();
-            const formattedDate=now.toLocaleDateString();
-            const formattedTime=now.toLocaleTimeString();
-
-            setDateTime(`${formattedDate}-${formattedTime}`);
-        },1000);
-
-        return()=>clearInterval(interval);
-    },[]);
 
     const handleDeleetTodo=(value)=>{
         console.log(task);
@@ -58,30 +36,15 @@ export const Todo=()=>{
             <header>
                 <h1>Todo List</h1>
                 {/* date */}
-                <h2 className="date-time">{dateTime}</h2>
+                <TodoDate/>
+                
             </header>
-            <section className="form">
-                <form onSubmit={handleFormSubmit}>
-                    <div> 
-                        <input type="text" className="todo-input" autoComplete="off" value={inputValue} onChange={(event)=>handleInputChange(event.target.value)}/>
-
-                    </div>
-                    <div> 
-                        <button type="Submit" className="todo-btn">
-                            Add Task
-                        </button>
-                    </div>
-                </form>
-            </section>
+            <TodoForm onAddTodo={handleFormSubmit}/>
             <section className="list">
                 <ul>
                     {
                         task.map((currtask,index)=>{
-                            return <li key={index} className="todo-item">
-                                <span>{currtask}</span>
-                                <button className="checkbtn"><FaCheck /></button>
-                                <button className="delete button" onClick={()=>handleDeleetTodo(currtask)}><MdDeleteForever /></button>
-                            </li>
+                            return <TodoList key={index} data={currtask} onHandleDeleteTodo={handleDeleetTodo}/>
                         })
                     }
                 </ul>
